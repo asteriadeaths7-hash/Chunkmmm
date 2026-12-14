@@ -11,11 +11,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Zip ac
+        run: unzip -q -o *.zip -d proje
       - name: Derle
+        working-directory: proje
         run: sh ./gradlew build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: chunk-yardimci
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            proje/build/libs/*.jar
+            !proje/build/libs/*-sources.jar
