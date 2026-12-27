@@ -1,24 +1,23 @@
-name: build
-on:
-  push:
-  workflow_dispatch:
+name: jar
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: zip ac
+        run: |
+          ls -la
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z" -d proje; done
+          true
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Zip ac
-        run: unzip -q -o *.zip -d proje
-      - name: Derle
-        working-directory: proje
-        run: sh ./gradlew build --no-daemon
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: current }
+      - name: derle
+        run: |
+          f=$(find . -name build.gradle | head -1)
+          [ -n "$f" ] || { echo "build.gradle yok: zip yuklenmemis"; exit 1; }
+          cd "$(dirname "$f")" && gradle build --stacktrace
       - uses: actions/upload-artifact@v4
-        with:
-          name: chunk-yardimci
-          path: |
-            proje/build/libs/*.jar
-            !proje/build/libs/*-sources.jar
+        with: { name: lodmod-jar, path: '**/build/libs/*.jar' }
